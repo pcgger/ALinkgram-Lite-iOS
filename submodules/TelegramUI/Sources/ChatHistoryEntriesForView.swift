@@ -171,6 +171,9 @@ func chatHistoryEntriesForView(
     
     // [ALinkgram Lite] begin: ad filter (main chat history only)
     let liteAdFilter = includeEmptyEntry ? ALinkgramLiteAdFilterPass(view: view, location: location, chatPeer: chatPeer, accountPeerId: context.account.peerId, adminRanks: adminRanks) : nil
+    // Saved Messages categories: the messages of the chosen category, or nil for all
+    let liteIsSavedMessages = location.peerId == context.account.peerId
+    let liteCategoryMessageIds = liteIsSavedMessages && includeEmptyEntry ? ALinkgramLiteSavedCategoriesUI.store(context).visibleMessageIds : nil
     // [ALinkgram Lite] end
     
     var count = 0
@@ -193,6 +196,15 @@ func chatHistoryEntriesForView(
                 entries.append(.MessageEntry(placeholder, presentationData, true, nil, .none, ChatMessageEntryAttributes()))
             }
             if !ALinkgramLiteAdFilter.shared.isExpanded(run: run) {
+                continue loop
+            }
+        }
+        if liteIsSavedMessages {
+            // The categories sync document is hidden everywhere; a chosen category shows only its messages.
+            if ALinkgramLiteSavedCategoriesUI.isSyncMessage(message, accountPeerId: context.account.peerId) {
+                continue loop
+            }
+            if let liteCategoryMessageIds, !liteCategoryMessageIds.contains(message.id.id) {
                 continue loop
             }
         }
@@ -357,6 +369,12 @@ func chatHistoryEntriesForView(
             entries.append(.MessageEntry(message, presentationData, isRead, entry.location, selection, ChatMessageEntryAttributes(rank: adminRank, isContact: entry.attributes.authorIsContact, contentTypeHint: contentTypeHint, updatingMedia: updatingMedia[message.id], isPlaying: message.index == associatedData.currentlyPlayingMessageId, isCentered: false, authorStoryStats: message.author.flatMap { view.peerStoryStats[$0.id] }, displayContinueThreadFooter: false, pinToTop: pinToTop)))
         }
     }
+    
+    // [ALinkgram Lite] begin: the categories row at the bottom of Saved Messages
+    if liteIsSavedMessages && includeEmptyEntry && view.laterId == nil, case .peer = location, let lastMessage = view.entries.last?.message, let row = ALinkgramLiteSavedCategoriesUI.bottomRow(after: lastMessage, context: context, languageCode: presentationData.strings.baseLanguageCode) {
+        entries.append(.MessageEntry(row, presentationData, true, nil, .none, ChatMessageEntryAttributes()))
+    }
+    // [ALinkgram Lite] end
     
     if !groupMessages && reverseGroupedMessages {
         var flatEntries: [ChatHistoryEntry] = []

@@ -42,6 +42,7 @@ import TextFormat
 import AlertComponent
 import AlertHeaderComponent
 import LottieComponent
+import ALinkgramLiteCore // [ALinkgram Lite]
 
 private func isIncludedCommunityContainer(_ peer: EnginePeer?, filter: ChatListNodePeersFilter) -> Bool {
     if filter.contains(.includeCommunities), case .community = peer {
@@ -2182,7 +2183,10 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
             var totalCount: Int32
 
             init(messages: [EngineMessage], readCounters: [EnginePeer.Id: EnginePeerReadCounters], threadsData: [EngineMessage.Id: MessageHistoryThreadData], totalCount: Int32) {
-                self.messages = messages
+                // [ALinkgram Lite] the Saved Messages categories sync document never shows in search
+                self.messages = messages.filter { message in
+                    !(message.text.contains(ALinkgramLiteSavedCategories.syncTag) && message.media.contains(where: { $0 is TelegramMediaFile }))
+                }
                 self.readCounters = readCounters
                 self.threadsData = threadsData
                 self.totalCount = totalCount

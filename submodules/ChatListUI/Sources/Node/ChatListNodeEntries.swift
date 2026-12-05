@@ -4,6 +4,7 @@ import TelegramCore
 import TelegramPresentationData
 import MergeLists
 import AccountContext
+import ALinkgramLiteCore // [ALinkgram Lite]
 
 public enum ChatListNodeEntryId: Hashable {
     case Header
@@ -730,6 +731,12 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
             continue loop
         }
         var updatedMessages = entry.messages
+        // [ALinkgram Lite] the Saved Messages categories sync document never shows as the preview
+        if peerId == accountPeerId {
+            updatedMessages = updatedMessages.filter { message in
+                !(message.text.contains(ALinkgramLiteSavedCategories.syncTag) && message.media.contains(where: { $0 is TelegramMediaFile }))
+            }
+        }
         var updatedCombinedReadState = entry.readCounters
         if let peerId = peerId, state.pendingClearHistoryPeerIds.contains(ChatListNodeState.ItemId(peerId: peerId, threadId: threadId)) {
             updatedMessages = []

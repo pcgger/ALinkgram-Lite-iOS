@@ -27,3 +27,12 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Components/TranslateHeaderPanelComponent/Sources/ChatTranslationPanelNode.swift` | The bar's buttons work without Premium (no Premium screen). |
 | `submodules/TelegramUI/Components/Chat/ChatMessageTextBubbleContentNode/Sources/ChatMessageTextBubbleContentNode.swift` | A translated message keeps its original text; the translation follows as a quote. |
 | `submodules/TelegramUI/Components/TranslateHeaderPanelComponent/BUILD` | Depends on `//ALinkgramLite/Core:ALinkgramLiteCore`. |
+| `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | Saved Messages categories: the sync document is never shown; a chosen category shows only its messages; a "Category: …" row sits at the bottom of Saved Messages. |
+| `submodules/TelegramUI/Sources/ChatHistoryListNode.swift` | The history also rebuilds when the categories change. |
+| `submodules/TelegramUI/Sources/ChatController.swift` | `openUrl` hands `alinkgramlite://categories` (the bottom row) to the categories picker. |
+| `submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift` | Saved Messages message menu: "Add to Category…". |
+| `submodules/TelegramUI/Sources/Chat/ChatControllerLoadDisplayNode.swift` | Opening Saved Messages starts the categories sync. |
+| `submodules/ChatListUI/BUILD` | Depends on `//ALinkgramLite/Core:ALinkgramLiteCore`. |
+| `submodules/ChatListUI/Sources/Node/ChatListNodeEntries.swift` | The categories sync document is never the Saved Messages preview. |
+| `submodules/TelegramUI/Sources/ALinkgramLiteSavedCategoriesUI.swift` | New file, all ALinkgram Lite code (categories row, pickers, sync); listed in `Postbox/AllowedImporters.txt`. |
+| `submodules/ChatListUI/Sources/ChatListSearchListPaneNode.swift` | Global search results never include the categories sync document. |

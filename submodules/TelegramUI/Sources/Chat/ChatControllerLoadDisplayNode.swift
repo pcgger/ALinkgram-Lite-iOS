@@ -695,6 +695,10 @@ extension ChatControllerImpl {
             }
         }
         
+        if self.chatLocation.peerId == self.context.account.peerId { // [ALinkgram Lite] Saved Messages categories sync
+            ALinkgramLiteSavedCategoriesSync.start(context: self.context)
+        }
+        
         if #available(iOS 18.0, macCatalyst 26.0, *) {   // TranslationSession's availability
             if engineExperimentalInternalTranslationService == nil, let hostView = self.context.sharedContext.mainWindow?.hostView {
                 let translationService = ExperimentalInternalTranslationServiceImpl(view: hostView.containerView)

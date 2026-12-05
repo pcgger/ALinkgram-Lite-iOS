@@ -58,6 +58,62 @@ public enum ALinkgramLiteStrings {
         }
     }
 
+    // MARK: Saved Messages categories
+
+    private static func pick(_ languageCode: String, _ en: String, _ hans: String, _ hant: String) -> String {
+        switch family(languageCode) {
+        case "zh-Hans":
+            return hans
+        case "zh-Hant":
+            return hant
+        default:
+            return en
+        }
+    }
+
+    public static func categoriesRow(current: String?, count: Int?, languageCode: String) -> String {
+        if let current, let count {
+            return pick(languageCode, "Category: \(current) · \(count) · Tap to change", "分类：\(current) · \(count) 条 · 点按切换", "分類：\(current) · \(count) 則 · 點按切換")
+        }
+        return pick(languageCode, "Category: All · Tap to choose", "分类：全部 · 点按选择", "分類：全部 · 點按選擇")
+    }
+
+    public static func allMessages(languageCode: String) -> String {
+        return pick(languageCode, "All Messages", "全部消息", "全部訊息")
+    }
+
+    public static func addToCategory(languageCode: String) -> String {
+        return pick(languageCode, "Add to Category…", "加入分类…", "加入分類…")
+    }
+
+    public static func newCategory(languageCode: String) -> String {
+        return pick(languageCode, "New Category…", "新建分类…", "新建分類…")
+    }
+
+    public static func newSubcategory(_ parent: String, languageCode: String) -> String {
+        return pick(languageCode, "New Subcategory in \(parent)…", "在「\(parent)」下新建子分类…", "在「\(parent)」下新建子分類…")
+    }
+
+    public static func categoryName(languageCode: String) -> String {
+        return pick(languageCode, "Category Name", "分类名称", "分類名稱")
+    }
+
+    public static func deleteCategories(languageCode: String) -> String {
+        return pick(languageCode, "Delete a Category…", "删除分类…", "刪除分類…")
+    }
+
+    public static func deleteCategory(_ name: String, languageCode: String) -> String {
+        return pick(languageCode, "Delete \(name)", "删除「\(name)」", "刪除「\(name)」")
+    }
+
+    public static func categoriesSynced(languageCode: String) -> String {
+        return pick(languageCode, "Categories synced", "分类已同步", "分類已同步")
+    }
+
+    public static func syncCaption(languageCode: String) -> String {
+        return pick(languageCode, "ALinkgram Lite categories sync data. Please don't delete (hidden in the app).", "ALinkgram Lite 收藏分类同步数据，请勿删除（App 内不显示）", "ALinkgram Lite 收藏分類同步資料，請勿刪除（App 內不顯示）")
+    }
+
     static func family(_ code: String) -> String {
         let code = code.lowercased()
         if code == "zh-hant" || code == "zh-tw" || code == "zh-hk" || code.hasPrefix("zh-hant") || code == "zh-hans-tw" {

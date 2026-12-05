@@ -3580,6 +3580,11 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             if ALinkgramLiteAdFilterPass.handleUrl(url) { // [ALinkgram Lite] "N messages filtered" row
                 return
             }
+            if ALinkgramLiteSavedCategoriesUI.handleUrl(url, context: strongSelf.context, present: { [weak strongSelf] controller in // [ALinkgram Lite] categories row
+                strongSelf?.present(controller, in: .window(.root))
+            }) {
+                return
+            }
             let concealed = urlData.concealed
             let message = urlData.message
             let progress = urlData.progress

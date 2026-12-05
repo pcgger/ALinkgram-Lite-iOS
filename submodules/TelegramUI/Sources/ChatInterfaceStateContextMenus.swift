@@ -1801,7 +1801,18 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
-        // [ALinkgram Lite] begin: ad filter actions
+        // [ALinkgram Lite] begin: Saved Messages categories
+        if messages.count == 1, let message = messages.first, message.id.peerId == context.account.peerId, message.id.namespace == Namespaces.Message.Cloud {
+            actions.append(.action(ContextMenuActionItem(text: ALinkgramLiteStrings.addToCategory(languageCode: chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Folder"), color: theme.actionSheet.primaryTextColor)
+            }, action: { _, f in
+                f(.default)
+                ALinkgramLiteSavedCategoriesUI.presentAssignMenu(context: context, messageId: message.id, present: { controller in
+                    controllerInteraction.presentController(controller, nil)
+                })
+            })))
+        }
+        // ad filter actions
         if messages.count == 1, let message = messages.first, message.flags.contains(.Incoming), message.id.namespace == Namespaces.Message.Cloud, message.id.peerId != context.account.peerId, ALinkgramLiteAdFilter.shared.settings.isEnabled {
             let languageCode = chatPresentationInterfaceState.strings.baseLanguageCode
             if !message.text.isEmpty {
