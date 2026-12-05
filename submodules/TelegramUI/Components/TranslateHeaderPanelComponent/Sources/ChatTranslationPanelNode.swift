@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import ALinkgramLiteCore // [ALinkgram Lite]
 import Display
 import AsyncDisplayKit
 import SwiftSignalKit
@@ -217,6 +218,9 @@ final class ChatTranslationPanelNode: ASDisplayNode {
         if case let .channel(channel) = info.peer, channel.flags.contains(.autoTranslateEnabled) {
             translationAvailable = true
         }
+        if ALinkgramLiteFeatures.translationForEveryone { // [ALinkgram Lite] on-device translation needs no Premium
+            translationAvailable = true
+        }
         
         if translationAvailable {
             self.close()
@@ -234,6 +238,9 @@ final class ChatTranslationPanelNode: ASDisplayNode {
         
         var translationAvailable = isPremium
         if case let .channel(channel) = info.peer, channel.flags.contains(.autoTranslateEnabled) {
+            translationAvailable = true
+        }
+        if ALinkgramLiteFeatures.translationForEveryone { // [ALinkgram Lite] on-device translation needs no Premium
             translationAvailable = true
         }
         

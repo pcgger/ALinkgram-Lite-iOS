@@ -437,8 +437,16 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                                 isTranslating = false
                                 isSummaryApplied = true
                             } else if let attribute = item.message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, !attribute.text.isEmpty, attribute.toLang == translateToLanguage {
-                                rawText = attribute.text
-                                messageEntities = attribute.entities
+                                // [ALinkgram Lite] begin: keep the original and show the translation below it, as a quote
+                                let originalLength = (rawText as NSString).length + 2
+                                var combinedEntities = messageEntities ?? []
+                                for entity in attribute.entities {
+                                    combinedEntities.append(MessageTextEntity(range: (entity.range.lowerBound + originalLength) ..< (entity.range.upperBound + originalLength), type: entity.type))
+                                }
+                                combinedEntities.append(MessageTextEntity(range: originalLength ..< originalLength + (attribute.text as NSString).length, type: .BlockQuote(isCollapsed: false)))
+                                rawText = rawText + "\n\n" + attribute.text
+                                messageEntities = combinedEntities
+                                // [ALinkgram Lite] end
                                 if !isSummarized {
                                     isTranslating = false
                                 }

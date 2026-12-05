@@ -21,3 +21,9 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift` | Message menu: "This Is an Ad" / "Not an Ad", and "Hide This Sender" in groups. |
 | `submodules/TelegramUI/Sources/ALinkgramLiteAdFilterHistory.swift` | New file, all ALinkgram Lite code (needs TelegramUI's history types). |
 | `submodules/Postbox/AllowedImporters.txt` | Allows `ALinkgramLiteAdFilterHistory.swift` to import Postbox (it builds history placeholder messages like the official history builder does). |
+| `submodules/AccountContext/Sources/AccountContext.swift` | `TranslationConfiguration.with` returns `.system` for messages and chats on iOS 18+: translation runs on the iPhone (Apple's Translation framework) whatever the server configuration says. |
+| `submodules/TelegramUI/Sources/ChatHistoryListNode.swift` | Chat translation is applied without Premium. |
+| `submodules/TelegramUI/Sources/ChatControllerContentData.swift` | The "Translate to …" bar (one-tap translate) shows without Premium. |
+| `submodules/TelegramUI/Components/TranslateHeaderPanelComponent/Sources/ChatTranslationPanelNode.swift` | The bar's buttons work without Premium (no Premium screen). |
+| `submodules/TelegramUI/Components/Chat/ChatMessageTextBubbleContentNode/Sources/ChatMessageTextBubbleContentNode.swift` | A translated message keeps its original text; the translation follows as a quote. |
+| `submodules/TelegramUI/Components/TranslateHeaderPanelComponent/BUILD` | Depends on `//ALinkgramLite/Core:ALinkgramLiteCore`. |

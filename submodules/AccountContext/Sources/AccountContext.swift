@@ -2391,6 +2391,12 @@ public struct TranslationConfiguration {
     }
     
     public static func with(appConfiguration: AppConfiguration) -> TranslationConfiguration {
+        // [ALinkgram Lite] begin: translate on the iPhone (Apple's Translation framework) wherever it exists,
+        // for messages and whole chats alike, whatever the server configuration says
+        if #available(iOS 18.0, macCatalyst 26.0, *) {
+            return TranslationConfiguration(manual: .system, auto: .system)
+        }
+        // [ALinkgram Lite] end
         if let data = appConfiguration.data {
             let manualValue = data["translations_manual_enabled"] as? String ?? "disabled"
             var autoValue = data["translations_auto_enabled"] as? String ?? "disabled"

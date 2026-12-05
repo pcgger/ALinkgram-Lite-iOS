@@ -1,5 +1,6 @@
 import Foundation
 import TelegramPresentationData
+import ALinkgramLiteCore // [ALinkgram Lite]
 import AccountContext
 import Postbox
 import ChatInterfaceState
@@ -2235,7 +2236,8 @@ extension ChatControllerImpl {
                         if counterAndTimestamp.0 >= 3 {
                             maybeSuggestPremium = true
                         }
-                        if (isPremium || maybeSuggestPremium || hasAutoTranslate) && !isHidden {
+                        // [ALinkgram Lite] the translate bar is for everyone (was: isPremium || maybeSuggestPremium || hasAutoTranslate)
+                        if (isPremium || maybeSuggestPremium || hasAutoTranslate || ALinkgramLiteFeatures.translationForEveryone) && !isHidden {
                             return chatTranslationState(context: context, peerId: peerId, threadId: chatLocation.threadId)
                             |> map { translationState -> ChatPresentationTranslationState? in
                                 if let translationState, !translationState.fromLang.isEmpty && (translationState.fromLang != baseLanguageCode || translationState.isEnabled) {

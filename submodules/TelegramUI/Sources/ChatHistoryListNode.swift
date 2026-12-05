@@ -2482,7 +2482,8 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
                 )
                 
                 var translateToLanguage: (fromLang: String, toLang: String)?
-                if let translationState, (isPremium || autoTranslate)  && translationState.isEnabled {
+                // [ALinkgram Lite] on-device translation is for everyone (was: isPremium || autoTranslate)
+                if let translationState, (isPremium || autoTranslate || ALinkgramLiteFeatures.translationForEveryone) && translationState.isEnabled {
                     var languageCode = translationState.toLang ?? chatPresentationData.strings.baseLanguageCode
                     let rawSuffix = "-raw"
                     if languageCode.hasSuffix(rawSuffix) {
