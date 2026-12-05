@@ -1004,6 +1004,7 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
     
     private var activeEdgeRateState: (initialRate: Double, currentRate: Double)?
     private var activeEdgeRateIndicator: ComponentView<Empty>?
+    private let aLinkgramLiteGestures = ALinkgramLiteVideoGestures() // [ALinkgram Lite]
     
     private var isAnimatingOut: Bool = false
     
@@ -1321,6 +1322,61 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
             let transition = ComponentTransition(transition)
             transition.setFrame(view: playbackControlsView, frame: playbackControlsFrame)
         }
+        // [ALinkgram Lite] begin: drag to scrub, previous / next item buttons
+        self.aLinkgramLiteGestures.attach(to: self.view, environment: ALinkgramLiteVideoGestures.Environment(
+            status: { [weak self] in
+                return self?.playerStatusValue
+            },
+            isSeekable: { [weak self] in
+                guard let self, !self.isLivePhoto, case let .playback(_, seekable) = self.footerContentNode.content else {
+                    return false
+                }
+                return seekable
+            },
+            isZoomed: { [weak self] in
+                guard let self else {
+                    return false
+                }
+                return self.scrollNode.view.zoomScale > self.scrollNode.view.minimumZoomScale + 0.01
+            },
+            isSpeedUpActive: { [weak self] in
+                return self?.activeEdgeRateState != nil
+            },
+            seek: { [weak self] timestamp in
+                self?.scrubberView?.animateTo(timestamp)
+                self?.videoNode?.seek(timestamp)
+            },
+            play: { [weak self] in
+                self?.videoNode?.play()
+            },
+            pause: { [weak self] in
+                self?.videoNode?.pause()
+            },
+            setInteracting: { [weak self] value in
+                self?.isInteractingPromise.set(value)
+            },
+            canGoToPreviousItem: { [weak self] in
+                return self?.canGoToPreviousItem() ?? false
+            },
+            canGoToNextItem: { [weak self] in
+                return self?.canGoToNextItem() ?? false
+            },
+            goToPreviousItem: { [weak self] in
+                self?.goToPreviousItem()
+            },
+            goToNextItem: { [weak self] in
+                self?.goToNextItem()
+            },
+            relayout: { [weak self] in
+                if let self, let validLayout = self.validLayout {
+                    self.containerLayoutUpdated(validLayout.layout, navigationBarHeight: validLayout.navigationBarHeight, transition: .animated(duration: 0.2, curve: .easeInOut))
+                }
+            },
+            previousLabel: self.presentationData.strings.VoiceOver_Media_PreviousTrack,
+            nextLabel: self.presentationData.strings.VoiceOver_Media_NextTrack
+        ))
+        self.aLinkgramLiteGestures.layout(size: layout.size, safeInsets: layout.safeInsets, centerY: playbackControlsFrame.midY, controlsVisible: playbackControlsIsVisible, transition: transition)
+        // [ALinkgram Lite] end
 
         if let pictureInPictureNode = self.pictureInPictureNode {
             if let item = self.item {
@@ -4156,6 +4212,9 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
             }
             self.isLivePhotoGestureActive = true
         } else if let edge, case .right = edge {
+            if self.aLinkgramLiteGestures.isScrubbing { // [ALinkgram Lite] no speed-up while scrubbing
+                return
+            }
             let effectiveRate: Double
             if let current = self.activeEdgeRateState {
                 effectiveRate = min(4.0, current.initialRate + 1.0)

@@ -35,6 +35,12 @@ open class GalleryItemNode: ASDisplayNode {
     public var baseNavigationController: () -> NavigationController? = { return nil }
     public var galleryController: () -> ViewController? = { return nil }
     public var alternativeDismiss: () -> Bool = { return false }
+    // [ALinkgram Lite] begin: previous / next item buttons in the video player
+    public var canGoToPreviousItem: () -> Bool = { return false }
+    public var canGoToNextItem: () -> Bool = { return false }
+    public var goToPreviousItem: () -> Void = { }
+    public var goToNextItem: () -> Void = { }
+    // [ALinkgram Lite] end
     
     override public init() {
         super.init()

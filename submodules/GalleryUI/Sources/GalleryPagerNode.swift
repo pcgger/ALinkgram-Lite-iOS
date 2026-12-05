@@ -682,6 +682,20 @@ public final class GalleryPagerNode: ASDisplayNode, ASScrollViewDelegate, ASGest
         node.completeCustomDismiss = self.completeCustomDismiss
         node.baseNavigationController = self.baseNavigationController
         node.galleryController = self.galleryController
+        // [ALinkgram Lite] begin: previous / next item buttons in the video player
+        node.canGoToPreviousItem = { [weak self] in
+            return self?.canGoToPreviousItem() ?? false
+        }
+        node.canGoToNextItem = { [weak self] in
+            return self?.canGoToNextItem() ?? false
+        }
+        node.goToPreviousItem = { [weak self] in
+            self?.goToPreviousItem()
+        }
+        node.goToNextItem = { [weak self] in
+            self?.goToNextItem()
+        }
+        // [ALinkgram Lite] end
         node.index = index
         return node
     }
