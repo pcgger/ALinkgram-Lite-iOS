@@ -36,3 +36,4 @@ to be re-applied when moving to a newer official release.
 | `submodules/ChatListUI/Sources/Node/ChatListNodeEntries.swift` | The categories sync document is never the Saved Messages preview. |
 | `submodules/TelegramUI/Sources/ALinkgramLiteSavedCategoriesUI.swift` | New file, all ALinkgram Lite code (categories row, pickers, sync); listed in `Postbox/AllowedImporters.txt`. |
 | `submodules/ChatListUI/Sources/ChatListSearchListPaneNode.swift` | Global search results never include the categories sync document. |
+| `Telegram/BUILD` | `VersionInfoPlist` reads `ALinkgramLite/version.json` (our own version, 1.0.0 for the first release) instead of the official `versions.json`. |
