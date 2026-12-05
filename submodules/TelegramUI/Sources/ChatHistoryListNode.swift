@@ -1,4 +1,5 @@
 import Foundation
+import ALinkgramLiteCore // [ALinkgram Lite]
 import UIKit
 import SwiftSignalKit
 import Display
@@ -2129,7 +2130,8 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
         let promises = combineLatest(
             self.historyAppearsClearedPromise.get(),
             self.pendingUnpinnedAllMessagesPromise.get(),
-            self.pendingRemovedMessagesPromise.get(),
+            // [ALinkgram Lite] rebuild the history when ad-filter settings or the expanded rows change
+            combineLatest(self.pendingRemovedMessagesPromise.get(), ALinkgramLiteAdFilter.shared.versionSignal) |> map { $0.0 },
             self.currentlyPlayingMessageIdPromise.get(),
             self.scrollToMessageIdPromise.get(),
             self.chatHasBotsPromise.get(),

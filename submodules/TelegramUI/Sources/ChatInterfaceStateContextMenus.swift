@@ -41,6 +41,7 @@ import AdsInfoScreen
 import AdsReportScreen
 import WalletContext
 import WalletSendScreen
+import ALinkgramLiteCore // [ALinkgram Lite]
  
 private struct MessageContextMenuData {
     let starStatus: Bool?
@@ -1799,6 +1800,29 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                 })))
             }
         }
+        
+        // [ALinkgram Lite] begin: ad filter actions
+        if messages.count == 1, let message = messages.first, message.flags.contains(.Incoming), message.id.namespace == Namespaces.Message.Cloud, message.id.peerId != context.account.peerId, ALinkgramLiteAdFilter.shared.settings.isEnabled {
+            let languageCode = chatPresentationInterfaceState.strings.baseLanguageCode
+            if !message.text.isEmpty {
+                let isMarked = ALinkgramLiteAdFilter.shared.isMarked(text: message.text)
+                actions.append(.action(ContextMenuActionItem(text: isMarked ? ALinkgramLiteStrings.unmarkAd(languageCode: languageCode) : ALinkgramLiteStrings.markAsAd(languageCode: languageCode), icon: { theme in
+                    return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Report"), color: theme.actionSheet.primaryTextColor)
+                }, action: { _, f in
+                    f(.default)
+                    ALinkgramLiteAdFilter.shared.setMarked(text: message.text, marked: !isMarked)
+                })))
+            }
+            if let author = message.author, author.id != message.id.peerId, message.id.peerId.namespace != Namespaces.Peer.CloudUser {
+                actions.append(.action(ContextMenuActionItem(text: ALinkgramLiteStrings.hideSender(languageCode: languageCode), icon: { theme in
+                    return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Restrict"), color: theme.actionSheet.primaryTextColor)
+                }, action: { _, f in
+                    f(.default)
+                    ALinkgramLiteAdFilter.shared.setBlocked(sender: author.id.toInt64(), blocked: true)
+                })))
+            }
+        }
+        // [ALinkgram Lite] end
         
         if let activePoll, messages[0].forwardInfo == nil {
             var canStopPoll = false

@@ -12,6 +12,7 @@ import TextFormat
 import Markdown
 import Display
 import TelegramStringFormatting
+import ALinkgramLiteCore // [ALinkgram Lite]
 
 struct ChatHistoryEntriesForViewState {
     private var messageStableIdToLocalId: [UInt32: Int64] = [:]
@@ -168,6 +169,10 @@ func chatHistoryEntriesForView(
         }
     }
     
+    // [ALinkgram Lite] begin: ad filter (main chat history only)
+    let liteAdFilter = includeEmptyEntry ? ALinkgramLiteAdFilterPass(view: view, location: location, chatPeer: chatPeer, accountPeerId: context.account.peerId, adminRanks: adminRanks) : nil
+    // [ALinkgram Lite] end
+    
     var count = 0
     loop: for entry in view.entries {
         var message = entry.message.withAppliedEphemeralReplacementMessage()
@@ -181,6 +186,17 @@ func chatHistoryEntriesForView(
         if pendingRemovedMessages.contains(message.id) {
             continue
         }
+        
+        // [ALinkgram Lite] begin: a run of ads becomes one "N messages filtered" row
+        if let liteAdFilter, !liteAdFilter.isEmpty, let run = liteAdFilter.run(of: message.id) {
+            if liteAdFilter.isFirstOfRun(message.id), let placeholder = liteAdFilter.placeholder(for: message, languageCode: presentationData.strings.baseLanguageCode) {
+                entries.append(.MessageEntry(placeholder, presentationData, true, nil, .none, ChatMessageEntryAttributes()))
+            }
+            if !ALinkgramLiteAdFilter.shared.isExpanded(run: run) {
+                continue loop
+            }
+        }
+        // [ALinkgram Lite] end
         
         if case let .replyThread(replyThreadMessage) = location, replyThreadMessage.isForumPost {
             if isUndisplayedForumTopicRoot(message, location: location, additionalData: view.additionalData) {

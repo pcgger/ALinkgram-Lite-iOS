@@ -3577,6 +3577,9 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
             let url = urlData.url
+            if ALinkgramLiteAdFilterPass.handleUrl(url) { // [ALinkgram Lite] "N messages filtered" row
+                return
+            }
             let concealed = urlData.concealed
             let message = urlData.message
             let progress = urlData.progress

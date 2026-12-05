@@ -14,3 +14,10 @@ to be re-applied when moving to a newer official release.
 | `submodules/GalleryUI/Sources/GalleryPagerNode.swift` | `makeNodeForItem` wires those closures to the pager. |
 | `submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift` | Owns an `ALinkgramLiteVideoGestures` (drag to scrub, previous / next buttons), attached and laid out in `containerLayoutUpdated`; long-press speed-up is ignored while scrubbing. |
 | `submodules/GalleryUI/Sources/Items/ALinkgramLiteVideoGestures.swift` | New file, all ALinkgram Lite code (has to live in the GalleryUI module to reach the video item). |
+| `submodules/TelegramUI/BUILD` | Depends on `//ALinkgramLite/Core:ALinkgramLiteCore`. |
+| `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | Ad filter: in the main chat history (`includeEmptyEntry`), a run of ads is replaced by one "N messages filtered" service row (`ALinkgramLiteAdFilterPass`). |
+| `submodules/TelegramUI/Sources/ChatHistoryListNode.swift` | The history rebuilds when `ALinkgramLiteAdFilter.shared.versionSignal` changes (settings, expanded rows). |
+| `submodules/TelegramUI/Sources/ChatController.swift` | `openUrl` hands `alinkgramlite://ads/<run>` (the filtered row) to the ad filter. |
+| `submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift` | Message menu: "This Is an Ad" / "Not an Ad", and "Hide This Sender" in groups. |
+| `submodules/TelegramUI/Sources/ALinkgramLiteAdFilterHistory.swift` | New file, all ALinkgram Lite code (needs TelegramUI's history types). |
+| `submodules/Postbox/AllowedImporters.txt` | Allows `ALinkgramLiteAdFilterHistory.swift` to import Postbox (it builds history placeholder messages like the official history builder does). |
