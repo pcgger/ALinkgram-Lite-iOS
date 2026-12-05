@@ -1,0 +1,13 @@
+{
+	"bundle_id": "com.pcgger.alinkgram.lite",
+	"api_id": "<from source/secrets/telegram.json>",
+	"api_hash": "<from source/secrets/telegram.json>",
+	"team_id": "Z796K9WN7T",
+	"is_internal_build": "false",
+	"is_appstore_build": "true",
+	"appstore_id": "6843459103",
+	"app_specific_url_scheme": "alinkgramlite",
+	"premium_iap_product_id": "",
+	"enable_siri": true,
+	"enable_icloud": true
+}

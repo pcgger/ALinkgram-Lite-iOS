@@ -994,6 +994,11 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         }, dismissNativeController: {
             self.window?.rootViewController?.dismiss(animated: true, completion: nil)
         }, getAvailableAlternateIcons: {
+            // [ALinkgram Lite] begin: Telegram's alternate icons are not shipped
+            if "".isEmpty {
+                return []
+            }
+            // [ALinkgram Lite] end
             if #available(iOS 10.3, *) {
                 var icons = [
                     PresentationAppIcon(name: "BlueIcon", imageName: "BlueIcon", isDefault: buildConfig.isAppStoreBuild),
