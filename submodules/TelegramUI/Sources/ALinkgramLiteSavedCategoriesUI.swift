@@ -296,7 +296,7 @@ final class ALinkgramLiteSavedCategoriesSync {
 
     private init(context: AccountContext) {
         self.context = context
-        self.store = ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64())
+        self.store = ALinkgramLiteSavedCategoriesUI.store(context)
         self.store.didChangeLocally = { [weak self] in
             self?.schedulePush()
         }
