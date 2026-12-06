@@ -47,7 +47,6 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
     private weak var hostView: UIView?
     private var environment: Environment?
     private var panRecognizer: UIPanGestureRecognizer?
-    private weak var pagerScrollView: UIScrollView?
     private var scrub: Scrub?
 
     private let indicatorView = UIView()
@@ -104,7 +103,6 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         guard let hostView = self.hostView, let environment = self.environment else {
             return
         }
-        self.connectPagerIfNeeded()
 
         hostView.bringSubviewToFront(self.previousButton)
         hostView.bringSubviewToFront(self.nextButton)
@@ -119,22 +117,6 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         self.nextButton.update(frame: nextFrame, isVisible: showButtons && environment.canGoToNextItem(), transition: transition)
 
         self.layoutIndicator(in: size)
-    }
-
-    private func connectPagerIfNeeded() {
-        guard self.pagerScrollView == nil, let pan = self.panRecognizer else {
-            return
-        }
-        var current = self.hostView?.superview
-        while let view = current {
-            if let scrollView = view as? UIScrollView, scrollView.isPagingEnabled {
-                // Paging waits until the scrub gesture has declined, so a drag on a playing video scrubs.
-                scrollView.panGestureRecognizer.require(toFail: pan)
-                self.pagerScrollView = scrollView
-                return
-            }
-            current = view.superview
-        }
     }
 
     // MARK: Gesture
