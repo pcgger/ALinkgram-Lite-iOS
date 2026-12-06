@@ -192,6 +192,21 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
         bumpLocal()
     }
 
+    // New category (parentId nil) or subcategory; without Pro at most three (as ALinkgram).
+    let createCategory = { (parentId: String?) in
+        let l = strings()
+        if !ALinkgramLitePro.shared.canAddFavoriteFolder(existing: categories.state.folders.count) {
+            pushImpl?(aLinkgramLiteProController(context: context, feature: .favoriteFolders))
+            return
+        }
+        let prompt = promptController(context: context, text: ALinkgramLiteStrings.categoryName(languageCode: l), value: "", placeholder: ALinkgramLiteStrings.categoryName(languageCode: l), characterLimit: 40, apply: { value in
+            if let value {
+                categories.createFolder(name: value, parentId: parentId)
+            }
+        })
+        presentImpl?(prompt)
+    }
+
     let arguments = Arguments(toggle: { key, value in
         switch key {
         case "adFilter":
@@ -231,6 +246,8 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
             pushImpl?(makePage(.hidden, context: context))
         case "categories":
             pushImpl?(makePage(.categories, context: context))
+        case "newCategory":
+            createCategory(nil)
         case "translation":
             // Downloads happen inside the app (Apple's Translation download sheet), not in the Settings app.
             if #available(iOS 18.0, *) {
@@ -288,7 +305,13 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
                 guard let folder = categories.folder(id: id) else {
                     return
                 }
-                presentActions(folder.name, [
+                var actions: [(String, Bool, () -> Void)] = []
+                if folder.parentId == nil {
+                    actions.append((ALinkgramLiteStrings.newSubcategory(folder.name, languageCode: l), false, {
+                        createCategory(folder.id)
+                    }))
+                }
+                presentActions(folder.name, actions + [
                     (ALinkgramLiteStrings.Settings.rename(l), false, {
                         let prompt = promptController(context: context, text: ALinkgramLiteStrings.categoryName(languageCode: l), value: folder.name, placeholder: ALinkgramLiteStrings.categoryName(languageCode: l), characterLimit: 40, apply: { value in
                             if let value {
@@ -428,6 +451,8 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
             }
         case .categories:
             title = S.categories(l)
+            b.section(nil)
+            b.add("newCategory", .action(title: ALinkgramLiteStrings.newCategory(languageCode: l), destructive: false))
             b.section(nil)
             if categories.rootFolders.isEmpty {
                 b.add("categories.empty", .info(title: S.noCategories(l), label: ""))
