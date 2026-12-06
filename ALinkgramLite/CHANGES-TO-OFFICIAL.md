@@ -57,3 +57,4 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Sources/AppDelegate.swift` | Starts ALinkgram Lite Pro at launch (StoreKit 2 entitlements and the transaction listener). |
 | `submodules/TelegramUI/BUILD` | Depends on `//ALinkgramLite/SettingsUI:ALinkgramLiteSettingsUI` (the Pro page opens from Saved Messages categories). |
 | `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | (2026-12-05 later) The categories row and category filter were taken out of Saved Messages again; only the sync document stays hidden. Categories are managed in Settings › ALinkgram Lite › Categories. |
+| `PeerInfoSettingsItems.swift`, `SettingsRows.swift` (+ tests) | No "Send a Gift" row in Settings (gifts are still sent from chats and profiles). |

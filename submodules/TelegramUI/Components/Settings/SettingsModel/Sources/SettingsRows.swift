@@ -232,9 +232,7 @@ public func settingsSections(_ f: SettingsFacts) -> [(section: SettingsSection, 
     if showsPremium {
         payment.append(.business)
     }
-    if f.starsValue != nil, !f.premiumDisabled || f.starsIsPositive {
-        payment.append(.sendGift)
-    }
+    // [ALinkgram Lite] no "Send a Gift" row (gifts are still sent from chats and profiles)
     rows[.payment] = payment
 
     var extra: [SettingsRow] = []

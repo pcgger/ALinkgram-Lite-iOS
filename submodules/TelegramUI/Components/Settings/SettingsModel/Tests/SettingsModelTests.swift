@@ -87,7 +87,7 @@ final class SettingsModelTests: XCTestCase {
         XCTAssertEqual(self.rows(f, in: .payment), [.premium, .business])
         f.starsValue = 0
         f.starsIsPositive = false
-        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .business, .sendGift]) // [ALinkgram Lite] no My Stars without a balance
+        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .business]) // [ALinkgram Lite] no My Stars without a balance, no Send a Gift
         // Premium disabled: only what a balance or the account's own Premium keeps.
         f.premiumDisabled = true
         XCTAssertTrue(self.rows(f, in: .payment).isEmpty)
@@ -95,7 +95,7 @@ final class SettingsModelTests: XCTestCase {
         f.starsValue = 5
         f.starsIsPositive = true
         f.tonValue = 1
-        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .stars(showsBalance: true), .ton, .business, .sendGift])
+        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .stars(showsBalance: true), .ton, .business]) // [ALinkgram Lite] no Send a Gift
         f.tonValue = 0
         XCTAssertFalse(self.rows(f, in: .payment).contains(.ton))
     }
