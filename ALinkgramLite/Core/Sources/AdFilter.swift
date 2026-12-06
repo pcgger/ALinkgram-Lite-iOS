@@ -49,7 +49,11 @@ public final class ALinkgramLiteAdFilter {
 
     /// Changes whenever the settings or the expanded state change, so chat histories can rebuild.
     public var versionSignal: Signal<Int, NoError> {
-        return self.versionValue.get()
+        // Pro changes which rules apply, so it rebuilds the histories too.
+        return combineLatest(self.versionValue.get(), ALinkgramLitePro.shared.versionSignal)
+        |> map { own, pro -> Int in
+            return own &* 100_000 &+ pro
+        }
     }
 
     public var settings: Settings {
@@ -149,13 +153,15 @@ public final class ALinkgramLiteAdFilter {
             return nil
         }
         let lowered = text.lowercased()
-        for keyword in settings.keywords {
+        // Without Pro the first five keywords count (as ALinkgram); the rest are kept for later.
+        for keyword in ALinkgramLitePro.shared.activeKeywords(settings.keywords) {
             let keyword = keyword.trimmingCharacters(in: .whitespaces)
             if !keyword.isEmpty && lowered.contains(keyword.lowercased()) {
                 return .keyword(keyword)
             }
         }
-        if settings.filterInviteLinks, let pattern = ALinkgramLiteAdFilter.inviteLinkPattern {
+        // Invite links are an automatic rule: Pro only (as ALinkgram).
+        if settings.filterInviteLinks, ALinkgramLitePro.shared.isPro, let pattern = ALinkgramLiteAdFilter.inviteLinkPattern {
             for candidate in [text] + urls {
                 if pattern.firstMatch(in: candidate, options: [], range: NSRange(candidate.startIndex..., in: candidate)) != nil {
                     return .inviteLink

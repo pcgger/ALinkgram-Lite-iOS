@@ -1,4 +1,5 @@
 import UIKit
+import ALinkgramLiteCore // [ALinkgram Lite]
 import SwiftSignalKit
 import Display
 import TelegramCore
@@ -345,6 +346,8 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         CrashReportCollector.shared.start()
         // Before any account asks for the speech model list: the library's version and this build.
         ChatInputDictationModels.registerClient()
+        // [ALinkgram Lite] Pro: check the App Store entitlements and listen for purchases, renewals and refunds
+        ALinkgramLitePro.shared.start()
         
         let _ = voipTokenPromise.get().start(next: { token in
             self.voipDeviceToken.set(.single(token))

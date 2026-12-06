@@ -117,6 +117,7 @@ private struct RowBuilder {
 
 /// Settings › ALinkgram Lite.
 public func aLinkgramLiteSettingsController(context: AccountContext) -> ViewController {
+    ALinkgramLitePro.shared.loadOffers()
     return makePage(.main, context: context)
 }
 
@@ -175,6 +176,12 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
             bumpLocal()
             return
         }
+        // Without Pro: five keywords (as ALinkgram)
+        if !ALinkgramLitePro.shared.canAddFilterKeyword(existing: filter.settings.keywords.count) {
+            bumpLocal()
+            pushImpl?(aLinkgramLiteProController(context: context, feature: .filterKeywords))
+            return
+        }
         filter.updateSettings { settings in
             var settings = settings
             if !settings.keywords.contains(where: { $0.lowercased() == keyword.lowercased() }) {
@@ -194,6 +201,12 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
                 return settings
             }
         case "inviteLinks":
+            // An automatic rule: turning it on needs Pro; turning it off is always allowed.
+            if value && !ALinkgramLitePro.shared.isPro {
+                bumpLocal()
+                pushImpl?(aLinkgramLiteProController(context: context, feature: .filterAuto))
+                return
+            }
             filter.updateSettings { settings in
                 var settings = settings
                 settings.filterInviteLinks = value
@@ -208,6 +221,8 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
     }, tap: { key in
         let l = strings()
         switch key {
+        case "pro":
+            pushImpl?(aLinkgramLiteProController(context: context))
         case "keywords":
             pushImpl?(makePage(.keywords, context: context))
         case "marked":
@@ -334,9 +349,14 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
         switch page {
         case .main:
             title = S.title(l)
+            let pro = ALinkgramLitePro.shared
+            b.section(nil)
+            let lifetimeFree = pro.offers.first(where: { $0.id == ALinkgramLitePro.ProductId.lifetime })?.isFree ?? false
+            b.add("pro", .disclosure(title: ALinkgramLiteStrings.Pro.title(l), label: pro.isPro ? ALinkgramLiteStrings.Pro.active(l) : (lifetimeFree ? ALinkgramLiteStrings.Pro.claimFree(l) : ALinkgramLiteStrings.Pro.upgrade(l))))
+
             b.section(S.adFilterHeader(l))
             b.add("adFilter", .toggle(title: S.adFilterEnabled(l), value: settings.isEnabled, enabled: true))
-            b.add("inviteLinks", .toggle(title: S.filterInviteLinks(l), value: settings.filterInviteLinks, enabled: settings.isEnabled))
+            b.add("inviteLinks", .toggle(title: S.filterInviteLinks(l), value: settings.filterInviteLinks && pro.isPro, enabled: settings.isEnabled))
             b.add("keywords", .disclosure(title: S.keywords(l), label: "\(settings.keywords.count)"))
             b.add("marked", .disclosure(title: S.markedAds(l), label: "\(settings.markedTexts.count)"))
             b.add("hidden", .disclosure(title: S.hiddenSenders(l), label: "\(settings.blockedSenders.count)"))

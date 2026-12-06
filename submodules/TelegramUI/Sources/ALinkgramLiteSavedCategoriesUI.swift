@@ -15,6 +15,7 @@ import AccountContext
 import TelegramPresentationData
 import PromptUI
 import ALinkgramLiteCore
+import ALinkgramLiteSettingsUI
 
 enum ALinkgramLiteSavedCategoriesUI {
     static let menuUrl = "alinkgramlite://categories"
@@ -260,6 +261,13 @@ enum ALinkgramLiteSavedCategoriesUI {
     }
 
     private static func presentNamePrompt(context: AccountContext, parentId: String?, assign: (messageId: Int32, info: ALinkgramLiteSavedCategories.MessageInfo)?, present: @escaping (ViewController) -> Void) {
+        // Without Pro: three categories (as ALinkgram); the Pro page explains why
+        if !ALinkgramLitePro.shared.canAddFavoriteFolder(existing: self.store(context).state.folders.count) {
+            if let navigationController = context.sharedContext.mainWindow?.viewController as? NavigationController {
+                navigationController.pushViewController(aLinkgramLiteProController(context: context, feature: .favoriteFolders))
+            }
+            return
+        }
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         let languageCode = presentationData.strings.baseLanguageCode
         let controller = promptController(context: context, text: ALinkgramLiteStrings.categoryName(languageCode: languageCode), value: "", placeholder: ALinkgramLiteStrings.categoryName(languageCode: languageCode), characterLimit: 40, apply: { value in

@@ -87,6 +87,7 @@ swift_library(
         "//third-party/recaptcha:RecaptchaEnterprise",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//ALinkgramLite/Core:ALinkgramLiteCore", # [ALinkgram Lite]
+        "//ALinkgramLite/SettingsUI:ALinkgramLiteSettingsUI", # [ALinkgram Lite] Pro page from Saved Messages categories
         "//submodules/SSignalKit/SSignalKit:SSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",
