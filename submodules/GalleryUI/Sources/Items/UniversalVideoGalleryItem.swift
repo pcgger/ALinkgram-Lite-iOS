@@ -1341,8 +1341,12 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
                 }
                 return self.scrollNode.view.zoomScale > self.scrollNode.view.minimumZoomScale + 0.01
             },
-            isSpeedUpActive: { [weak self] in
-                return self?.activeEdgeRateState != nil
+            endSpeedUp: { [weak self] in
+                guard let self, let (initialRate, _) = self.activeEdgeRateState else {
+                    return
+                }
+                self.activeEdgeRateState = nil
+                self.videoNode?.setBaseRate(initialRate)
             },
             seek: { [weak self] timestamp in
                 self?.scrubberView?.animateTo(timestamp)

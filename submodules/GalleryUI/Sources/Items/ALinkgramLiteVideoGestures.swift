@@ -3,7 +3,7 @@
 //    min(duration, 120 s); playback pauses while dragging, a "target / total" bubble shows the position,
 //    and the video seeks once on release (a cancelled drag does not seek);
 //  - previous / next item buttons at the screen edges, shown together with the playback controls.
-// Telegram's own long-press speed-up keeps working: a drag never starts while it is active.
+// Telegram's own hold-to-speed-up keeps working while the finger stays still; moving sideways ends it and scrubs.
 import Foundation
 import UIKit
 import Display
@@ -17,7 +17,8 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         var status: () -> MediaPlayerStatus?
         var isSeekable: () -> Bool
         var isZoomed: () -> Bool
-        var isSpeedUpActive: () -> Bool
+        /// Ends Telegram's hold-to-speed-up (it starts after a 0.3 s hold anywhere on the video).
+        var endSpeedUp: () -> Void
         var seek: (Double) -> Void
         var play: () -> Void
         var pause: () -> Void
@@ -156,7 +157,9 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         if start < Self.edgeWidth || start > view.bounds.width - Self.edgeWidth {
             return false
         }
-        if !environment.isSeekable() || environment.isZoomed() || environment.isSpeedUpActive() {
+        // A horizontal drag always scrubs, also after a hold started Telegram's speed-up (it ends then):
+        // otherwise a drag that began with a short pause paged or changed the speed instead.
+        if !environment.isSeekable() || environment.isZoomed() {
             return false
         }
         guard let status = environment.status(), status.duration > 0.5 else {
@@ -184,6 +187,7 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         }
         switch pan.state {
         case .began:
+            environment.endSpeedUp()
             guard let status = environment.status() else {
                 return
             }
