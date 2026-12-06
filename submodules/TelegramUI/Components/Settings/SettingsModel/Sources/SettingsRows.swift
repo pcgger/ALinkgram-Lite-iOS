@@ -282,6 +282,7 @@ public func settingsAddAccountLimit(current: SettingsAccountKind, others: [Setti
         }
         count += 1
     }
+    limit = Int.max // [ALinkgram Lite] no limit on accounts
     return (count, limit, count >= limit)
 }
 

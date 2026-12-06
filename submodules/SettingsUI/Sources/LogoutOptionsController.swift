@@ -156,6 +156,8 @@ public func logoutOptionsController(context: AccountContext, navigationControlle
                 }
             }
             
+            maximumAvailableAccounts = Int.max // [ALinkgram Lite] no limit on accounts
+            
             if count >= maximumAvailableAccounts {
                 var replaceImpl: ((ViewController) -> Void)?
                 let controller = PremiumLimitScreen(context: context, subject: .accounts, count: Int32(count), action: {
