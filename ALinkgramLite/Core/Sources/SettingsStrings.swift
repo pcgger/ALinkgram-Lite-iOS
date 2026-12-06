@@ -75,9 +75,9 @@ public extension ALinkgramLiteStrings {
         }
         public static func categoriesFooter(_ l: String) -> String {
             return pick(l,
-                "Long-press a message in Saved Messages and choose \u{201C}Add to Category\u{2026}\u{201D}. Categories sync to your other devices through Saved Messages.",
-                "在收藏里长按消息，选“加入分类…”。分类通过收藏同步到你的其他设备。",
-                "在收藏裡長按訊息，選「加入分類…」。分類透過收藏同步到你的其他裝置。")
+                "Make categories from the row at the bottom of Saved Messages, and long-press a message to add it. Categories sync through Saved Messages to your other devices and to ALinkgram.",
+                "在收藏底部的分类栏新建分类，长按消息可加入分类。分类通过收藏同步到你的其他设备，也和 ALinkgram 共用。",
+                "在收藏底部的分類欄新建分類，長按訊息可加入分類。分類透過收藏同步到你的其他裝置，也和 ALinkgram 共用。")
         }
         public static func noCategories(_ l: String) -> String {
             return pick(l, "No categories yet", "还没有分类", "還沒有分類")

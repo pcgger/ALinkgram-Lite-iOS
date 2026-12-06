@@ -31,7 +31,8 @@ private enum RowKind: Equatable {
     case disclosure(title: String, label: String)
     case action(title: String, destructive: Bool)
     case info(title: String, label: String)
-    case input(placeholder: String)
+    /// `generation` changes after a keyword is added, so the field is rebuilt empty.
+    case input(placeholder: String, generation: Int)
 }
 
 private struct Row: ItemListNodeEntry {
@@ -69,7 +70,7 @@ private struct Row: ItemListNodeEntry {
             })
         case let .info(title, label):
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: title, label: label, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
-        case let .input(placeholder):
+        case let .input(placeholder, _):
             return ItemListSingleLineInputItem(presentationData: presentationData, systemStyle: .glass, title: NSAttributedString(), text: arguments.inputText(), placeholder: placeholder, returnKeyType: .done, sectionId: self.section, textUpdated: { text in
                 arguments.inputUpdated(text)
             }, action: {
@@ -137,6 +138,7 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
         localVersion.set(localCounter)
     }
     var keywordInput = ""
+    var keywordGeneration = 0
     var pushImpl: ((ViewController) -> Void)?
     var presentImpl: ((ViewController) -> Void)?
 
@@ -168,6 +170,7 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
     let addKeyword = {
         let keyword = keywordInput.trimmingCharacters(in: .whitespacesAndNewlines)
         keywordInput = ""
+        keywordGeneration += 1
         guard !keyword.isEmpty else {
             bumpLocal()
             return
@@ -363,7 +366,7 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
         case .keywords:
             title = S.keywords(l)
             b.section(nil)
-            b.add("input", .input(placeholder: S.addKeyword(l)))
+            b.add("input.\(keywordGeneration)", .input(placeholder: S.addKeyword(l), generation: keywordGeneration))
             b.section(nil)
             if settings.keywords.isEmpty {
                 b.add("keywords.empty", .info(title: S.empty(l), label: ""))
