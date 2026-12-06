@@ -371,7 +371,8 @@ func chatHistoryEntriesForView(
     }
     
     // [ALinkgram Lite] begin: the categories row at the bottom of Saved Messages
-    if liteIsSavedMessages && includeEmptyEntry && view.laterId == nil, case .peer = location, let lastMessage = view.entries.last?.message, let row = ALinkgramLiteSavedCategoriesUI.bottomRow(after: lastMessage, context: context, languageCode: presentationData.strings.baseLanguageCode) {
+    // (after the last shown message: the hidden sync document must not lend the row its date)
+    if liteIsSavedMessages && includeEmptyEntry && view.laterId == nil, case .peer = location, let lastMessage = view.entries.last(where: { !ALinkgramLiteSavedCategoriesUI.isSyncMessage($0.message, accountPeerId: context.account.peerId) })?.message, let row = ALinkgramLiteSavedCategoriesUI.bottomRow(after: lastMessage, context: context, languageCode: presentationData.strings.baseLanguageCode) {
         entries.append(.MessageEntry(row, presentationData, true, nil, .none, ChatMessageEntryAttributes()))
     }
     // [ALinkgram Lite] end

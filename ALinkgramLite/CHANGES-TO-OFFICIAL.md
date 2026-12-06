@@ -44,3 +44,7 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Components/Settings/SettingsModel/Sources/SettingsRows.swift` (+ its tests) | Settings v2: the same three changes as the classic Settings. |
 | `submodules/TelegramUI/Components/PeerInfo/ProfileScreen/Sources/Settings/SettingsRowViews.swift`, `SettingsActions.swift` | Settings v2: draws the "ALinkgram Lite" row and opens our settings screen. |
 | `submodules/TelegramUIPreferences/Sources/TranslationSettings.swift` | "Show Translate Button" is on by default, so the message menu offers Translate without a trip to Language settings. |
+| `submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift` | Drag to scrub works on every video (Telegram only treats videos of 30 s or longer as seekable). |
+| `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | The Saved Messages categories row takes its date from the last shown message, not from the hidden sync document (no stray "Today" header). |
+| `Telegram/Telegram-iOS/Resources/intro/telegram_sphere@2x.png`, `telegram_plane1@2x.png` (and the copies in `submodules/RMIntro/Sources/platform/ios/Resources/`) | Welcome screen: our app icon instead of Telegram's logo, the paper plane is transparent (Telegram API terms 2.4: no official logo). |
+| `Telegram/Telegram-iOS/en.lproj/Localizable.strings` | Welcome screen first page: "ALinkgram Lite", "An unofficial app built on the Telegram API" (terms 2.2/2.3; the welcome screen always shows the English strings). |

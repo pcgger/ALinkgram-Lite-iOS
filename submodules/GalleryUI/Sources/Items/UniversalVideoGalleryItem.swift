@@ -1328,10 +1328,12 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
                 return self?.playerStatusValue
             },
             isSeekable: { [weak self] in
-                guard let self, !self.isLivePhoto, case let .playback(_, seekable) = self.footerContentNode.content else {
+                // Any playing or paused video, however short (Telegram's own scrubber only counts videos of 30 s
+                // or longer as seekable).
+                guard let self, !self.isLivePhoto, case .playback = self.footerContentNode.content else {
                     return false
                 }
-                return seekable
+                return true
             },
             isZoomed: { [weak self] in
                 guard let self else {

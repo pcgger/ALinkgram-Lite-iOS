@@ -169,6 +169,15 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         return false
     }
 
+    /// The gallery's paging scroll view waits for the scrub gesture to decline, decided per touch (the scroll view may
+    /// not be an ancestor yet when the item is first laid out).
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        if let scrollView = otherGestureRecognizer.view as? UIScrollView, scrollView.isPagingEnabled, otherGestureRecognizer === scrollView.panGestureRecognizer {
+            return true
+        }
+        return false
+    }
+
     @objc private func panGesture(_ pan: UIPanGestureRecognizer) {
         guard let view = self.hostView, let environment = self.environment else {
             return
