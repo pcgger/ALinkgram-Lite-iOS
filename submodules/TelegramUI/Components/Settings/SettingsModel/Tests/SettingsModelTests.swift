@@ -87,7 +87,7 @@ final class SettingsModelTests: XCTestCase {
         XCTAssertEqual(self.rows(f, in: .payment), [.premium, .business])
         f.starsValue = 0
         f.starsIsPositive = false
-        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .stars(showsBalance: false), .business, .sendGift])
+        XCTAssertEqual(self.rows(f, in: .payment), [.premium, .business, .sendGift]) // [ALinkgram Lite] no My Stars without a balance
         // Premium disabled: only what a balance or the account's own Premium keeps.
         f.premiumDisabled = true
         XCTAssertTrue(self.rows(f, in: .payment).isEmpty)
@@ -164,8 +164,8 @@ final class SettingsModelTests: XCTestCase {
         f.suggestion = .setupPassword
         f.hasPassport = true
         let sections = settingsSections(f).map(\.section)
-        XCTAssertEqual(sections, [.edit, .phone, .myProfile, .shortcuts, .advanced, .payment, .extra, .support])
+        XCTAssertEqual(sections, [.edit, .phone, .myProfile, .shortcuts, .advanced, .aLinkgramLite, .payment, .extra, .support]) // [ALinkgram Lite]
         XCTAssertEqual(self.rows(f, in: .myProfile), [.myProfile])
-        XCTAssertEqual(self.rows(f, in: .support), [.askQuestion, .faq, .features])
+        XCTAssertEqual(self.rows(f, in: .support), [.faq, .features]) // [ALinkgram Lite] no Ask a Question
     }
 }

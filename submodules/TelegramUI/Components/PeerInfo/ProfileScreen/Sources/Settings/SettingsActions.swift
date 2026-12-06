@@ -20,6 +20,7 @@ import WalletContext
 import UndoUI
 import PeerNameColorScreen
 import SettingsModel
+import ALinkgramLiteSettingsUI // [ALinkgram Lite]
 
 /// Where a Settings row (or one of its actions) goes: today's `PeerInfoSettingsSection` (`PeerInfoScreen.swift`), for
 /// the Settings tab.
@@ -61,6 +62,7 @@ enum SettingsDestination {
     case stars
     case ton
     case wallet
+    case aLinkgramLite // [ALinkgram Lite]
 }
 
 /// Today's Settings destinations (`PeerInfoScreenSettingsActions.swift`'s `openSettings(section:)`, ported to the Settings
@@ -212,6 +214,8 @@ extension SettingsScreen {
             self.trimPush(themeSettingsController(context: context))
         case .language:
             self.trimPush(LocalizationListController(context: context))
+        case .aLinkgramLite: // [ALinkgram Lite]
+            self.trimPush(aLinkgramLiteSettingsController(context: context))
         case .premium:
             self.push(context.sharedContext.makePremiumIntroController(context: context, source: .settings, forceDark: false, dismissed: nil))
         case .premiumGift:

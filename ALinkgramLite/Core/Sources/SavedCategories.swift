@@ -111,6 +111,18 @@ public final class ALinkgramLiteSavedCategories {
         return folder
     }
 
+    public func renameFolder(id: String, name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else {
+            return
+        }
+        self.mutate { state in
+            if let index = state.folders.firstIndex(where: { $0.id == id }) {
+                state.folders[index].name = name
+            }
+        }
+    }
+
     /// Deleting a category also deletes its subcategories and their assignments.
     public func deleteFolder(id: String) {
         let removed = Set([id] + self.children(of: id).map(\.id))

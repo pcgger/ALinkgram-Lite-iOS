@@ -202,6 +202,7 @@ enum PeerInfoSettingsSection {
     case stars
     case ton
     case wallet
+    case aLinkgramLite // [ALinkgram Lite] Settings › ALinkgram Lite
 }
 
 enum PeerInfoReportType {

@@ -55,6 +55,7 @@ swift_library(
         ":ProfileScreenBundle",
     ],
     deps = [
+        "//ALinkgramLite/SettingsUI:ALinkgramLiteSettingsUI", # [ALinkgram Lite]
         "//submodules/AccountContext",
         "//submodules/AccountUtils",
         "//submodules/CallListUI",

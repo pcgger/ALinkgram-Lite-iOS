@@ -7,4 +7,16 @@ public enum ALinkgramLiteFeatures {
     public static var translationForEveryone: Bool {
         return true
     }
+
+    private static let videoScrubKey = "ALinkgramLite.VideoScrub.Enabled"
+
+    /// Dragging left and right on a video scrubs (ALinkgram Lite settings, on by default).
+    public static var videoScrubEnabled: Bool {
+        get {
+            return UserDefaults.standard.object(forKey: videoScrubKey) as? Bool ?? true
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: videoScrubKey)
+        }
+    }
 }

@@ -10,7 +10,8 @@ public struct TranslationSettings: Codable, Equatable {
     public var translateToLanguage: String?
     
     public static var defaultSettings: TranslationSettings {
-        return TranslationSettings(showTranslate: false, translateChats: true, ignoredLanguages: nil, translateToLanguage: nil)
+        // [ALinkgram Lite] the message menu's Translate shows by default (was: showTranslate false)
+        return TranslationSettings(showTranslate: true, translateChats: true, ignoredLanguages: nil, translateToLanguage: nil)
     }
     
     init(showTranslate: Bool, translateChats: Bool, ignoredLanguages: [String]?, translateToLanguage: String?) {

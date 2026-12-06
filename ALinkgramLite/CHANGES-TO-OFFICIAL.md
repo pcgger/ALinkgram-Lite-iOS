@@ -37,3 +37,10 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Sources/ALinkgramLiteSavedCategoriesUI.swift` | New file, all ALinkgram Lite code (categories row, pickers, sync); listed in `Postbox/AllowedImporters.txt`. |
 | `submodules/ChatListUI/Sources/ChatListSearchListPaneNode.swift` | Global search results never include the categories sync document. |
 | `Telegram/BUILD` | `VersionInfoPlist` reads `ALinkgramLite/version.json` (our own version, 1.0.0 for the first release) instead of the official `versions.json`. |
+| `submodules/GalleryUI/BUILD` | Depends on `//ALinkgramLite/Core:ALinkgramLiteCore` (the video drag switch). |
+| `submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/BUILD`, `.../ProfileScreen/BUILD` | Depend on `//ALinkgramLite/SettingsUI:ALinkgramLiteSettingsUI`. |
+| `submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift` | Settings (classic): an "ALinkgram Lite" row below Language; "My Stars" only with a balance; no "Ask a Question" (Telegram's volunteer support does not cover this app). |
+| `submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift`, `PeerInfoScreenSettingsActions.swift` | `PeerInfoSettingsSection.aLinkgramLite` opens our settings screen. |
+| `submodules/TelegramUI/Components/Settings/SettingsModel/Sources/SettingsRows.swift` (+ its tests) | Settings v2: the same three changes as the classic Settings. |
+| `submodules/TelegramUI/Components/PeerInfo/ProfileScreen/Sources/Settings/SettingsRowViews.swift`, `SettingsActions.swift` | Settings v2: draws the "ALinkgram Lite" row and opens our settings screen. |
+| `submodules/TelegramUIPreferences/Sources/TranslationSettings.swift` | "Show Translate Button" is on by default, so the message menu offers Translate without a trip to Language settings. |

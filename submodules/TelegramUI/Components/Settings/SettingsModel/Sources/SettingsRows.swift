@@ -12,6 +12,7 @@ public enum SettingsSection: Int, CaseIterable {
     case apps
     case shortcuts
     case advanced
+    case aLinkgramLite // [ALinkgram Lite] Settings › ALinkgram Lite, below Language
     case payment
     case extra
     case support
@@ -132,6 +133,7 @@ public enum SettingsRow: Equatable {
     case askQuestion
     case faq
     case features
+    case aLinkgramLite // [ALinkgram Lite]
 }
 
 /// What the Settings list's rows depend on, as plain values (from `PeerInfoScreenData` and its `globalSettings`, the
@@ -213,12 +215,15 @@ public func settingsSections(_ f: SettingsFacts) -> [(section: SettingsSection, 
 
     rows[.advanced] = [.notifications(warning: f.notificationsWarning), .privacy, .dataAndStorage, .appearance, .powerSaving(isOn: f.powerSavingOn), .language]
 
+    rows[.aLinkgramLite] = [.aLinkgramLite] // [ALinkgram Lite]
+
     var payment: [SettingsRow] = []
     let showsPremium = !f.premiumDisabled || f.contextIsPremium
     if showsPremium {
         payment.append(.premium)
     }
-    if let starsValue = f.starsValue, !f.premiumDisabled || starsValue != 0 {
+    // [ALinkgram Lite] "My Stars" only while there is a balance (buying Stars is removed from Settings)
+    if let starsValue = f.starsValue, starsValue != 0 {
         payment.append(.stars(showsBalance: starsValue != 0))
     }
     if let tonValue = f.tonValue, tonValue != 0 {
@@ -240,7 +245,8 @@ public func settingsSections(_ f: SettingsFacts) -> [(section: SettingsSection, 
         extra.append(.watch)
     }
     rows[.extra] = extra
-    rows[.support] = [.askQuestion, .faq, .features]
+    // [ALinkgram Lite] no "Ask a Question": Telegram's volunteer support does not cover this app
+    rows[.support] = [.faq, .features]
 
     return SettingsSection.allCases.compactMap { section in
         guard let sectionRows = rows[section], !sectionRows.isEmpty else {

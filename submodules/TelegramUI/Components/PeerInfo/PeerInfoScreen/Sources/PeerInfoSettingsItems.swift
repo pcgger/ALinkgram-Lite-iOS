@@ -15,6 +15,7 @@ import PeerNameColorItem
 import WalletContext
 import NewsFeedSupport
 import PeerInfoData
+import ALinkgramLiteSettingsUI // [ALinkgram Lite]
 
 enum SettingsSection: Int, CaseIterable {
     case edit
@@ -26,6 +27,7 @@ enum SettingsSection: Int, CaseIterable {
     case apps
     case shortcuts
     case advanced
+    case aLinkgramLite // [ALinkgram Lite]
     case payment
     case extra
     case support
@@ -289,6 +291,11 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         interaction.openSettings(.language)
     }))
     
+    // [ALinkgram Lite] our own settings, below Language
+    items[.aLinkgramLite]!.append(PeerInfoScreenDisclosureItem(id: 0, text: "ALinkgram Lite", icon: aLinkgramLiteSettingsIcon, action: {
+        interaction.openSettings(.aLinkgramLite)
+    }))
+    
     let premiumConfiguration = PremiumConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     let isPremiumDisabled = premiumConfiguration.isPremiumDisabled
     if !isPremiumDisabled || context.isPremium {
@@ -296,8 +303,9 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.premium)
         }))
     }
+    // [ALinkgram Lite] "My Stars" only while there is a balance (buying Stars is removed from Settings)
     if let starsState = data.starsState {
-        if !isPremiumDisabled || abs(starsState.balance.value) > 0 {
+        if abs(starsState.balance.value) > 0 {
             let balanceText: NSAttributedString
             if abs(starsState.balance.value) > 0 {
                 let formattedLabel = formatStarsAmountText(starsState.balance, dateTimeFormat: presentationData.dateTimeFormat)
@@ -356,9 +364,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         }
     }
     
-    items[.support]!.append(PeerInfoScreenDisclosureItem(id: 0, text: presentationData.strings.Settings_Support, icon: PresentationResourcesSettings.support, action: {
-        interaction.openSettings(.support)
-    }))
+    // [ALinkgram Lite] no "Ask a Question": Telegram's volunteer support does not cover this app (feedback is in Settings › ALinkgram Lite)
     items[.support]!.append(PeerInfoScreenDisclosureItem(id: 1, text: presentationData.strings.Settings_FAQ, icon: PresentationResourcesSettings.faq, action: {
         interaction.openSettings(.faq)
     }))

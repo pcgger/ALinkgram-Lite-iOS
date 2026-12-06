@@ -10,6 +10,7 @@ import Display
 import ComponentFlow
 import GlassBackgroundComponent
 import UniversalMediaPlayer
+import ALinkgramLiteCore
 
 final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
     struct Environment {
@@ -139,6 +140,9 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer, let view = self.hostView, let environment = self.environment else {
+            return false
+        }
+        if !ALinkgramLiteFeatures.videoScrubEnabled {
             return false
         }
         let velocity = pan.velocity(in: view)

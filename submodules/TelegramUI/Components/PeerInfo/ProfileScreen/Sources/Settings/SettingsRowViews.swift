@@ -10,6 +10,7 @@ import PeerInfoData
 import ItemListUI
 import ItemListPeerItem
 import PhoneNumberFormat
+import ALinkgramLiteSettingsUI // [ALinkgram Lite]
 import SettingsModel
 import WalletContext
 import NewsFeedSupport
@@ -248,6 +249,8 @@ enum SettingsRowBuilder {
                     cardRows.append(disclosure("faq", icon: PresentationResourcesSettings.faq, title: strings.Settings_FAQ, destination: .faq))
                 case .features:
                     cardRows.append(disclosure("tips", icon: PresentationResourcesSettings.tips, title: strings.Settings_Tips, destination: .tips))
+                case .aLinkgramLite: // [ALinkgram Lite]
+                    cardRows.append(disclosure("aLinkgramLite", icon: aLinkgramLiteSettingsIcon, title: "ALinkgram Lite", destination: .aLinkgramLite))
                 }
             }
             if !cardRows.isEmpty {

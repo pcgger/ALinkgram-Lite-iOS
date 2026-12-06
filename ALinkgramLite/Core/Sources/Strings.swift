@@ -60,7 +60,7 @@ public enum ALinkgramLiteStrings {
 
     // MARK: Saved Messages categories
 
-    private static func pick(_ languageCode: String, _ en: String, _ hans: String, _ hant: String) -> String {
+    static func pick(_ languageCode: String, _ en: String, _ hans: String, _ hant: String) -> String {
         switch family(languageCode) {
         case "zh-Hans":
             return hans
