@@ -2185,7 +2185,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
             init(messages: [EngineMessage], readCounters: [EnginePeer.Id: EnginePeerReadCounters], threadsData: [EngineMessage.Id: MessageHistoryThreadData], totalCount: Int32) {
                 // [ALinkgram Lite] the Saved Messages categories sync document never shows in search
                 self.messages = messages.filter { message in
-                    !(message.text.contains(ALinkgramLiteSavedCategories.syncTag) && message.media.contains(where: { $0 is TelegramMediaFile }))
+                    !(ALinkgramLiteSavedCategories.isSyncCaption(message.text) && message.media.contains(where: { $0 is TelegramMediaFile }))
                 }
                 self.readCounters = readCounters
                 self.threadsData = threadsData

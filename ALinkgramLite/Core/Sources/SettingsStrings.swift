@@ -114,13 +114,31 @@ public extension ALinkgramLiteStrings {
             return pick(l, "TRANSLATION", "翻译", "翻譯")
         }
         public static func translationLanguages(_ l: String) -> String {
-            return pick(l, "Download Languages", "下载离线语言", "下載離線語言")
+            return pick(l, "Offline Languages", "离线翻译语言", "離線翻譯語言")
         }
         public static func translationFooter(_ l: String) -> String {
             return pick(l,
-                "Translation runs on your iPhone with Apple Translation (iOS 18 or later), free for everyone. Download languages in Settings \u{203A} Apps \u{203A} Translate to use it offline.",
-                "翻译用的是苹果系统自带的本机翻译（iOS 18 及以上），所有人免费。到 设置 › App › 翻译 下载语言后可离线使用。",
-                "翻譯用的是蘋果系統內建的本機翻譯（iOS 18 及以上），所有人免費。到 設定 › App › 翻譯 下載語言後可離線使用。")
+                "Translation runs on your iPhone with Apple Translation (iOS 18 or later), free for everyone. Download a language here to translate it offline.",
+                "翻译用的是苹果系统自带的本机翻译（iOS 18 及以上），所有人免费。在这里下载语言后可离线翻译。",
+                "翻譯用的是蘋果系統內建的本機翻譯（iOS 18 及以上），所有人免費。在這裡下載語言後可離線翻譯。")
+        }
+        public static func offlineLanguagesHeader(_ target: String, _ l: String) -> String {
+            return pick(l, "TRANSLATE INTO \(target.uppercased())", "翻译成\(target)", "翻譯成\(target)")
+        }
+        public static func languageInstalled(_ l: String) -> String {
+            return pick(l, "Downloaded", "已下载", "已下載")
+        }
+        public static func languageDownload(_ l: String) -> String {
+            return pick(l, "Tap to Download", "点按下载", "點按下載")
+        }
+        public static func languageUnsupported(_ l: String) -> String {
+            return pick(l, "Not Supported", "不支持", "不支援")
+        }
+        public static func offlineLanguagesFooter(_ l: String) -> String {
+            return pick(l,
+                "Tap a language to download it with Apple Translation; iOS asks to confirm. Downloaded languages translate without a network connection.",
+                "点按语言即可用苹果翻译下载，系统会请你确认。下载后的语言无需联网也能翻译。",
+                "點按語言即可用蘋果翻譯下載，系統會請你確認。下載後的語言無需連網也能翻譯。")
         }
         public static func translationUnavailable(_ l: String) -> String {
             return pick(l, "Needs iOS 18 or later", "需要 iOS 18 或更高版本", "需要 iOS 18 或更高版本")

@@ -128,7 +128,7 @@ private func appVersion() -> String {
 
 private func makePage(_ page: Page, context: AccountContext) -> ViewController {
     let filter = ALinkgramLiteAdFilter.shared
-    let categories = ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64())
+    let categories = ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64(), userId: context.account.peerId.id._internalGetInt64Value())
     // Local changes that the stores do not signal (video switch, the keyword being typed).
     let localVersion = ValuePromise<Int>(0, ignoreRepeated: true)
     var localCounter = 0
@@ -214,8 +214,9 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
         case "categories":
             pushImpl?(makePage(.categories, context: context))
         case "translation":
-            if let url = URL(string: UIApplication.openSettingsURLString) {
-                context.sharedContext.applicationBindings.openUrl(url.absoluteString)
+            // Downloads happen inside the app (Apple's Translation download sheet), not in the Settings app.
+            if #available(iOS 18.0, *) {
+                pushImpl?(aLinkgramLiteTranslationLanguagesController(context: context))
             }
         case "source":
             context.sharedContext.applicationBindings.openUrl(ALinkgramLiteLinks.sourceCode)
@@ -433,12 +434,14 @@ private func makePage(_ page: Page, context: AccountContext) -> ViewController {
 }
 
 /// The Settings row icon: the app icon's Phone-green gradient with a white "A", drawn like Telegram's 30×30
-/// settings icons (the list rounds the corners).
+/// settings icons (`renderSettingsIcon`: rounded with a corner radius of 8).
 public let aLinkgramLiteSettingsIcon: UIImage = {
     let size = CGSize(width: 30.0, height: 30.0)
     let renderer = UIGraphicsImageRenderer(size: size)
     return renderer.image { rendererContext in
         let context = rendererContext.cgContext
+        context.addPath(UIBezierPath(roundedRect: CGRect(origin: CGPoint(), size: size), cornerRadius: 8.0).cgPath)
+        context.clip()
         let colors = [UIColor(red: 0.37, green: 0.89, blue: 0.43, alpha: 1.0).cgColor, UIColor(red: 0.13, green: 0.73, blue: 0.27, alpha: 1.0).cgColor]
         var locations: [CGFloat] = [0.0, 1.0]
         if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: &locations) {

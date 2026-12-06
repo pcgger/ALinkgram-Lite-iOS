@@ -731,10 +731,15 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
             continue loop
         }
         var updatedMessages = entry.messages
-        // [ALinkgram Lite] the Saved Messages categories sync document never shows as the preview
+        // [ALinkgram Lite] the Saved Messages categories sync document never shows as the preview: when it is the
+        // last message, the preview reads "Categories synced" (the chat list only has the last message)
         if peerId == accountPeerId {
-            updatedMessages = updatedMessages.filter { message in
-                !(message.text.contains(ALinkgramLiteSavedCategories.syncTag) && message.media.contains(where: { $0 is TelegramMediaFile }))
+            updatedMessages = updatedMessages.map { message in
+                guard ALinkgramLiteSavedCategories.isSyncCaption(message.text) && message.media.contains(where: { $0 is TelegramMediaFile }) else {
+                    return message
+                }
+                let languageCode = Locale.preferredLanguages.first ?? "en"
+                return EngineMessage(message._asMessage().withUpdatedText(ALinkgramLiteStrings.categoriesSynced(languageCode: languageCode)).withUpdatedMedia([]))
             }
         }
         var updatedCombinedReadState = entry.readCounters

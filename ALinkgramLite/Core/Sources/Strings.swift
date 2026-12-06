@@ -98,6 +98,10 @@ public enum ALinkgramLiteStrings {
         return pick(languageCode, "Category Name", "分类名称", "分類名稱")
     }
 
+    public static func renameCategories(languageCode: String) -> String {
+        return pick(languageCode, "Rename a Category…", "重命名分类…", "重新命名分類…")
+    }
+
     public static func deleteCategories(languageCode: String) -> String {
         return pick(languageCode, "Delete a Category…", "删除分类…", "刪除分類…")
     }
@@ -107,11 +111,12 @@ public enum ALinkgramLiteStrings {
     }
 
     public static func categoriesSynced(languageCode: String) -> String {
-        return pick(languageCode, "Categories synced", "分类已同步", "分類已同步")
+        return pick(languageCode, "Favorites categories synced", "收藏分类已同步", "收藏分類已同步")
     }
 
     public static func syncCaption(languageCode: String) -> String {
-        return pick(languageCode, "ALinkgram Lite categories sync data. Please don't delete (hidden in the app).", "ALinkgram Lite 收藏分类同步数据，请勿删除（App 内不显示）", "ALinkgram Lite 收藏分類同步資料，請勿刪除（App 內不顯示）")
+        // ALinkgram's own caption text, so the document reads the same whichever app wrote it
+        return pick(languageCode, "ALinkgram favorites sync data. Do not delete (hidden inside the app).", "ALinkgram 收藏分类同步数据，请勿删除（App 内不显示）", "ALinkgram 收藏分類同步資料，請勿刪除（App 內不顯示）")
     }
 
     static func family(_ code: String) -> String {

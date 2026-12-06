@@ -1807,7 +1807,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Folder"), color: theme.actionSheet.primaryTextColor)
             }, action: { _, f in
                 f(.default)
-                ALinkgramLiteSavedCategoriesUI.presentAssignMenu(context: context, messageId: message.id, present: { controller in
+                ALinkgramLiteSavedCategoriesUI.presentAssignMenu(context: context, message: message, present: { controller in
                     controllerInteraction.presentController(controller, nil)
                 })
             })))

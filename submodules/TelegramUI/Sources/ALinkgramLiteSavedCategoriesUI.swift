@@ -2,8 +2,9 @@
 // - In Saved Messages, a row at the bottom ("Category: All · Tap to choose") opens the category list;
 //   choosing one shows only its messages (with its subcategories).
 // - Long-press a message in Saved Messages > "Add to Category…" assigns it (tap again to remove).
-// - The state syncs as a JSON document in Saved Messages with the caption tag `#alinkgramlite_categories`;
-//   that message is hidden in the chat, shared media and search, and the chat list shows "Categories synced".
+// - The state is ALinkgram's (same JSON document in Saved Messages, caption tag `#alinkgram_favorites`), so
+//   categories made in either app show in both; the document is hidden in the chat and search, and the chat list
+//   shows "Favorites categories synced" while it is the last message.
 import Foundation
 import UIKit
 import SwiftSignalKit
@@ -19,12 +20,12 @@ enum ALinkgramLiteSavedCategoriesUI {
     static let menuUrl = "alinkgramlite://categories"
 
     static func store(_ context: AccountContext) -> ALinkgramLiteSavedCategories {
-        return ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64())
+        return ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64(), userId: context.account.peerId.id._internalGetInt64Value())
     }
 
     /// The hidden sync document.
     static func isSyncMessage(_ message: Message, accountPeerId: PeerId) -> Bool {
-        guard message.id.peerId == accountPeerId, message.text.contains(ALinkgramLiteSavedCategories.syncTag) else {
+        guard message.id.peerId == accountPeerId, ALinkgramLiteSavedCategories.isSyncCaption(message.text) else {
             return false
         }
         return message.media.contains(where: { $0 is TelegramMediaFile })
@@ -36,16 +37,13 @@ enum ALinkgramLiteSavedCategoriesUI {
 
     // MARK: History
 
-    /// The row at the bottom of Saved Messages; nil while there are no categories.
+    /// The row at the bottom of Saved Messages (always there, so categories can be made from Saved Messages).
     static func bottomRow(after lastMessage: Message, context: AccountContext, languageCode: String) -> Message? {
         let store = self.store(context)
-        guard !store.state.folders.isEmpty else {
-            return nil
-        }
         var name: String?
         var count: Int?
         if let id = store.activeFolderId, let folder = store.folder(id: id) {
-            name = folder.name
+            name = store.path(folder)
             count = store.count(deep: id)
         }
         let text = ALinkgramLiteStrings.categoriesRow(current: name, count: count, languageCode: languageCode)
@@ -114,11 +112,28 @@ enum ALinkgramLiteSavedCategoriesUI {
                 }))
             }
         }
-        items.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.deleteCategories(languageCode: languageCode), color: .destructive, action: { [weak actionSheet] in
+        var editItems: [ActionSheetItem] = []
+        editItems.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.newCategory(languageCode: languageCode), color: .accent, action: { [weak actionSheet] in
             actionSheet?.dismissAnimated()
-            self.presentDeleteMenu(context: context, present: present)
+            self.presentNamePrompt(context: context, parentId: nil, assign: nil, present: present)
         }))
-        actionSheet.setItemGroups([ActionSheetItemGroup(items: items), ActionSheetItemGroup(items: [
+        for root in store.rootFolders {
+            editItems.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.newSubcategory(root.name, languageCode: languageCode), color: .accent, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+                self.presentNamePrompt(context: context, parentId: root.id, assign: nil, present: present)
+            }))
+        }
+        if !store.state.folders.isEmpty {
+            editItems.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.renameCategories(languageCode: languageCode), color: .accent, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+                self.presentRenameMenu(context: context, present: present)
+            }))
+            editItems.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.deleteCategories(languageCode: languageCode), color: .destructive, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+                self.presentDeleteMenu(context: context, present: present)
+            }))
+        }
+        actionSheet.setItemGroups([ActionSheetItemGroup(items: items), ActionSheetItemGroup(items: editItems), ActionSheetItemGroup(items: [
             ActionSheetButtonItem(title: presentationData.strings.Common_Cancel, color: .accent, font: .bold, action: { [weak actionSheet] in
                 actionSheet?.dismissAnimated()
             })
@@ -149,32 +164,91 @@ enum ALinkgramLiteSavedCategoriesUI {
         present(actionSheet)
     }
 
-    /// "Add to Category…" for one Saved Messages message.
-    static func presentAssignMenu(context: AccountContext, messageId: MessageId, present: @escaping (ViewController) -> Void) {
+    private static func presentRenameMenu(context: AccountContext, present: @escaping (ViewController) -> Void) {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         let languageCode = presentationData.strings.baseLanguageCode
         let store = self.store(context)
         let actionSheet = ActionSheetController(presentationData: presentationData)
         var items: [ActionSheetItem] = []
-        let id = messageId.id
+        for root in store.rootFolders {
+            for folder in [root] + store.children(of: root.id) {
+                items.append(ActionSheetButtonItem(title: store.path(folder), color: .accent, action: { [weak actionSheet] in
+                    actionSheet?.dismissAnimated()
+                    let controller = promptController(context: context, text: ALinkgramLiteStrings.categoryName(languageCode: languageCode), value: folder.name, placeholder: ALinkgramLiteStrings.categoryName(languageCode: languageCode), characterLimit: 40, apply: { value in
+                        if let value {
+                            store.renameFolder(id: folder.id, name: value)
+                        }
+                    })
+                    present(controller)
+                }))
+            }
+        }
+        actionSheet.setItemGroups([ActionSheetItemGroup(items: items), ActionSheetItemGroup(items: [
+            ActionSheetButtonItem(title: presentationData.strings.Common_Cancel, color: .accent, font: .bold, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+            })
+        ])])
+        present(actionSheet)
+    }
+
+    /// What ALinkgram keeps with a filed message (it shows these in its favourites pages).
+    static func messageInfo(_ message: Message) -> ALinkgramLiteSavedCategories.MessageInfo {
+        var kind = message.text.isEmpty ? "other" : "text"
+        var preview = message.text
+        for media in message.media {
+            if media is TelegramMediaImage {
+                kind = "photo"
+            } else if let file = media as? TelegramMediaFile {
+                if file.isVideo {
+                    kind = "video"
+                } else {
+                    kind = "file"
+                    if preview.isEmpty {
+                        preview = file.fileName ?? ""
+                    }
+                }
+            }
+        }
+        var chatTitle = ""
+        if let forwardInfo = message.forwardInfo {
+            if let source = forwardInfo.source {
+                chatTitle = EnginePeer(source).compactDisplayTitle
+            } else if let author = forwardInfo.author {
+                chatTitle = EnginePeer(author).compactDisplayTitle
+            } else if let name = forwardInfo.authorSignature {
+                chatTitle = name
+            }
+        }
+        return ALinkgramLiteSavedCategories.MessageInfo(chatTitle: chatTitle, preview: preview, kind: kind, date: message.timestamp)
+    }
+
+    /// "Add to Category…" for one Saved Messages message.
+    static func presentAssignMenu(context: AccountContext, message: Message, present: @escaping (ViewController) -> Void) {
+        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+        let languageCode = presentationData.strings.baseLanguageCode
+        let store = self.store(context)
+        let actionSheet = ActionSheetController(presentationData: presentationData)
+        var items: [ActionSheetItem] = []
+        let id = message.id.id
+        let info = self.messageInfo(message)
         for root in store.rootFolders {
             for folder in [root] + store.children(of: root.id) {
                 let title = folder.parentId == nil ? folder.name : "\(root.name) › \(folder.name)"
                 let checked = store.isAssigned(messageId: id, folderId: folder.id)
                 items.append(ActionSheetButtonItem(title: (checked ? "✓ " : "") + title, color: .accent, action: { [weak actionSheet] in
                     actionSheet?.dismissAnimated()
-                    store.toggle(messageId: id, folderId: folder.id)
+                    store.toggle(messageId: id, folderId: folder.id, info: info)
                 }))
             }
         }
         items.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.newCategory(languageCode: languageCode), color: .accent, action: { [weak actionSheet] in
             actionSheet?.dismissAnimated()
-            self.presentNamePrompt(context: context, parentId: nil, assign: id, present: present)
+            self.presentNamePrompt(context: context, parentId: nil, assign: (id, info), present: present)
         }))
         for root in store.rootFolders {
             items.append(ActionSheetButtonItem(title: ALinkgramLiteStrings.newSubcategory(root.name, languageCode: languageCode), color: .accent, action: { [weak actionSheet] in
                 actionSheet?.dismissAnimated()
-                self.presentNamePrompt(context: context, parentId: root.id, assign: id, present: present)
+                self.presentNamePrompt(context: context, parentId: root.id, assign: (id, info), present: present)
             }))
         }
         actionSheet.setItemGroups([ActionSheetItemGroup(items: items), ActionSheetItemGroup(items: [
@@ -185,7 +259,7 @@ enum ALinkgramLiteSavedCategoriesUI {
         present(actionSheet)
     }
 
-    private static func presentNamePrompt(context: AccountContext, parentId: String?, assign messageId: Int32, present: @escaping (ViewController) -> Void) {
+    private static func presentNamePrompt(context: AccountContext, parentId: String?, assign: (messageId: Int32, info: ALinkgramLiteSavedCategories.MessageInfo)?, present: @escaping (ViewController) -> Void) {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         let languageCode = presentationData.strings.baseLanguageCode
         let controller = promptController(context: context, text: ALinkgramLiteStrings.categoryName(languageCode: languageCode), value: "", placeholder: ALinkgramLiteStrings.categoryName(languageCode: languageCode), characterLimit: 40, apply: { value in
@@ -193,8 +267,8 @@ enum ALinkgramLiteSavedCategoriesUI {
                 return
             }
             let store = self.store(context)
-            if let folder = store.createFolder(name: value, parentId: parentId) {
-                store.toggle(messageId: messageId, folderId: folder.id)
+            if let folder = store.createFolder(name: value, parentId: parentId), let assign {
+                store.toggle(messageId: assign.messageId, folderId: folder.id, info: assign.info)
             }
         })
         present(controller)
@@ -232,13 +306,28 @@ final class ALinkgramLiteSavedCategoriesSync {
         let accountPeerId = self.context.account.peerId
         return self.context.engine.messages.searchMessages(location: .peer(peerId: accountPeerId, fromId: nil, tags: .file, reactions: nil, threadId: nil, minDate: nil, maxDate: nil), query: ALinkgramLiteSavedCategories.syncTag, state: nil, limit: 20)
         |> map { result, _ -> [Message] in
-            return result.messages.filter { ALinkgramLiteSavedCategoriesUI.isSyncMessage($0, accountPeerId: accountPeerId) }.sorted(by: { $0.timestamp > $1.timestamp })
+            return result.messages.filter { $0.text.contains(ALinkgramLiteSavedCategories.syncTag) && ALinkgramLiteSavedCategoriesUI.isSyncMessage($0, accountPeerId: accountPeerId) }.sorted(by: { $0.timestamp > $1.timestamp })
         }
         |> take(1)
     }
 
+    /// Deletes the document of the first ALinkgram Lite test builds (their own format, not ALinkgram's).
+    private func deleteLegacyDocuments() {
+        let context = self.context
+        let accountPeerId = context.account.peerId
+        self.disposables.add((context.engine.messages.searchMessages(location: .peer(peerId: accountPeerId, fromId: nil, tags: .file, reactions: nil, threadId: nil, minDate: nil, maxDate: nil), query: ALinkgramLiteSavedCategories.legacySyncTag, state: nil, limit: 20)
+        |> take(1)
+        |> deliverOnMainQueue).startStrict(next: { result, _ in
+            let ids = result.messages.filter { $0.text.contains(ALinkgramLiteSavedCategories.legacySyncTag) && $0.id.peerId == accountPeerId && $0.id.namespace == Namespaces.Message.Cloud }.map(\.id)
+            if !ids.isEmpty {
+                let _ = context.engine.messages.deleteMessagesInteractively(messageIds: ids, type: .forEveryone).startStandalone()
+            }
+        }))
+    }
+
     /// Takes the newer of the local and the uploaded state; uploads ours when it is newer.
     private func pull() {
+        self.deleteLegacyDocuments()
         let context = self.context
         self.disposables.add((self.syncMessages()
         |> mapToSignal { messages -> Signal<Data?, NoError> in

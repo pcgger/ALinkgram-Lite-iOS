@@ -2131,7 +2131,7 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
             self.historyAppearsClearedPromise.get(),
             self.pendingUnpinnedAllMessagesPromise.get(),
             // [ALinkgram Lite] rebuild the history when ad-filter settings or the expanded rows change
-            combineLatest(self.pendingRemovedMessagesPromise.get(), ALinkgramLiteAdFilter.shared.versionSignal, ALinkgramLiteSavedCategories.forAccount(context.account.peerId.toInt64()).versionSignal) |> map { $0.0 },
+            combineLatest(self.pendingRemovedMessagesPromise.get(), ALinkgramLiteAdFilter.shared.versionSignal, ALinkgramLiteSavedCategoriesUI.store(context).versionSignal) |> map { $0.0 },
             self.currentlyPlayingMessageIdPromise.get(),
             self.scrollToMessageIdPromise.get(),
             self.chatHasBotsPromise.get(),
