@@ -44,6 +44,10 @@ public final class ALinkgramLiteSavedCategories {
         public var srcChatId: Int64?
         public var srcMessageId: Int64?
 
+        private enum CodingKeys: String, CodingKey {
+            case folderId, chatId, messageId, chatTitle, preview, kind, date, addedAt, srcChatId, srcMessageId
+        }
+
         init(folderId: String, chatId: Int64, messageId: Int64, chatTitle: String, preview: String, kind: String, date: Int64, addedAt: Int64) {
             self.folderId = folderId
             self.chatId = chatId
