@@ -215,9 +215,9 @@ public final class ALinkgramLitePro {
                 offers.append(Offer(id: id, displayName: product.displayName, displayPrice: product.displayPrice, isFree: product.price == 0, period: period, hasFreeTrial: hasFreeTrial))
             }
             let result = offers
-            let products = byId
+            let loadedProducts = byId
             await MainActor.run {
-                self.storeProducts = products
+                self.storeProducts = loadedProducts
                 if result != self.offers {
                     self.offers = result
                     self.bump()
