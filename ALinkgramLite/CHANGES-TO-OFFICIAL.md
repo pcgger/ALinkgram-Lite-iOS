@@ -58,3 +58,4 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/BUILD` | Depends on `//ALinkgramLite/SettingsUI:ALinkgramLiteSettingsUI` (the Pro page opens from Saved Messages categories). |
 | `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | (2026-12-05 later) The categories row and category filter were taken out of Saved Messages again; only the sync document stays hidden. Categories are managed in Settings › ALinkgram Lite › Categories. |
 | `PeerInfoSettingsItems.swift`, `SettingsRows.swift` (+ tests) | No "Send a Gift" row in Settings (gifts are still sent from chats and profiles). |
+| `submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift` | No "Send Logs" in the message menu (Telegram shows it whenever logging is on, which test builds turn on by default). |

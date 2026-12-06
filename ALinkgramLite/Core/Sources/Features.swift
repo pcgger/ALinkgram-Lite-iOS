@@ -8,6 +8,11 @@ public enum ALinkgramLiteFeatures {
         return true
     }
 
+    /// Telegram's "Send Logs" message menu item (a developer tool, on in test builds); hidden in ALinkgram Lite.
+    public static var showsDebugSendLogs: Bool {
+        return false
+    }
+
     private static let videoScrubKey = "ALinkgramLite.VideoScrub.Enabled"
 
     /// Dragging left and right on a video scrubs (ALinkgram Lite settings, on by default).
