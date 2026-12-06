@@ -5,7 +5,8 @@ filegroup(
     srcs = glob([
         "Sounds/**/*",
         "Resources/**/*",
-    ], exclude = ["Sounds/**/.*", "Resources/**/.*"]),
+    # [ALinkgram Lite] no Apple SF Camera font (ITMS-91198: Apple fonts may not be embedded; nothing uses it)
+    ], exclude = ["Sounds/**/.*", "Resources/**/.*", "Resources/Fonts/AremacFS-*"]),
     visibility = ["//visibility:public"],
 )
 

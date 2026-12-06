@@ -48,3 +48,5 @@ to be re-applied when moving to a newer official release.
 | `submodules/TelegramUI/Sources/ChatHistoryEntriesForView.swift` | The Saved Messages categories row takes its date from the last shown message, not from the hidden sync document (no stray "Today" header). |
 | `Telegram/Telegram-iOS/Resources/intro/telegram_sphere@2x.png`, `telegram_plane1@2x.png` (and the copies in `submodules/RMIntro/Sources/platform/ios/Resources/`) | Welcome screen: our app icon instead of Telegram's logo, the paper plane is transparent (Telegram API terms 2.4: no official logo). |
 | `Telegram/Telegram-iOS/en.lproj/Localizable.strings` | Welcome screen first page: "ALinkgram Lite", "An unofficial app built on the Telegram API" (terms 2.2/2.3; the welcome screen always shows the English strings). |
+| `Telegram/BUILD` | Info.plist: adds `NSLocationAlwaysAndWhenInUseUsageDescription` (App Store Connect ITMS-90683); drops `UIAppFonts` (the SF Camera font, see below). |
+| `submodules/TelegramUI/BUILD` | `TelegramUIResources` leaves out `Resources/Fonts/AremacFS-*` (Apple's SF Camera font; ITMS-91198 rejects embedded Apple fonts from 2027-10-01; no code uses it). |
