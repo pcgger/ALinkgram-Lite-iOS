@@ -128,11 +128,11 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         if !ALinkgramLiteFeatures.videoScrubEnabled {
             return false
         }
+        // The drag's direction in points: how far it moved plus where it heads over the next 0.1 s (the pan begins
+        // after a point or two, so the movement alone can be one jittered sample on a single axis).
         let velocity = pan.velocity(in: view)
         let translation = pan.translation(in: view)
-        let dx = abs(translation.x) > 0.0 ? abs(translation.x) : abs(velocity.x)
-        let dy = abs(translation.y) > 0.0 ? abs(translation.y) : abs(velocity.y)
-        if dx < dy {
+        guard abs(translation.x + velocity.x * 0.1) > abs(translation.y + velocity.y * 0.1) else {
             return false
         }
         let start = pan.location(in: view).x - translation.x
@@ -154,13 +154,9 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         return false
     }
 
-    /// The gallery's paging scroll view waits for the scrub gesture to decline, decided per touch (the scroll view may
-    /// not be an ancestor yet when the item is first laid out).
+    /// Every other drag under the finger (paging, zoom, swipe-down-to-close) waits for the scrub gesture to decline.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-        if let scrollView = otherGestureRecognizer.view as? UIScrollView, scrollView.isPagingEnabled, otherGestureRecognizer === scrollView.panGestureRecognizer {
-            return true
-        }
-        return false
+        return otherGestureRecognizer is UIPanGestureRecognizer && otherGestureRecognizer !== self.panRecognizer
     }
 
     @objc private func panGesture(_ pan: UIPanGestureRecognizer) {
@@ -170,6 +166,7 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
         switch pan.state {
         case .began:
             environment.endSpeedUp()
+            self.cancelTapAndHold(from: view)
             guard let status = environment.status() else {
                 return
             }
@@ -209,6 +206,19 @@ final class ALinkgramLiteVideoGestures: NSObject, UIGestureRecognizerDelegate {
             environment.relayout()
         default:
             break
+        }
+    }
+
+    /// Telegram's tap / hold recognizers (side taps, hold-to-speed-up and its sideways speed change) run together with
+    /// every other gesture; a scrub cancels them so the drag does nothing else.
+    private func cancelTapAndHold(from view: UIView) {
+        var current: UIView? = view
+        while let candidate = current {
+            for recognizer in candidate.gestureRecognizers ?? [] where recognizer is TapLongTapOrDoubleTapGestureRecognizer && recognizer.isEnabled {
+                recognizer.isEnabled = false
+                recognizer.isEnabled = true
+            }
+            current = candidate.superview
         }
     }
 
